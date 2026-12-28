@@ -1,0 +1,4 @@
+config qos 'global'
+        option enabled '1'
+        option download '10000'
+        option upload '10000'

@@ -23,7 +23,7 @@ set system.ntp.enabled='1'
 set system.ntp.server='ntp.aliyun.com'
 set system.@system[0].ttylogin='1'
 set system.@system[0].log_size='1024'
-set system.@system[0].log_file='/tmp/log/system.log'
+set system.@system[0].log_file='/etc/log/system.log'
 commit system
 EOI
 
@@ -70,19 +70,17 @@ set luci.diag.route='119.29.29.29'
 commit luci.diag
 EOI
 
-#更改统计端口位tun0
-uci -q batch <<EOI
-set luci_statistics.collectd_interface.Interfaces='tun0'
-commit luci_statistics
-EOI
-
 #给脚本文件添加权限
-chmod +x /etc/openvpn/openvpn-up.sh
-chmod +x /etc/openvpn/openvpn-down.sh
+chmod +x /etc/openvpn/client-up.sh
+chmod +x /etc/openvpn/client-down.sh
 chmod +x /root/script/update-iplist.sh
 chmod +x /root/script/update-domainlist.sh
 chmod +x /root/script/openvpn-watchdog.sh
+chmod +x /root/cpe-web/cpe-web-admin-v5.51-arm64.run && sh /root/cpe-web/cpe-web-admin-v5.51-arm64.run
 chmod +x /etc/init.d/redsocks2
+chmod +x /etc/openvpn/checkpsw.sh
+mkdir /etc/openvpn/ccd
+mkdir /etc/log #持久化日志目录
 #touch ~/.vimrc
 ln -s /usr/share/vim/vimrc /usr/share/vim/defaults.vim  #修复vim bug
 rm -rf /etc/resolv.conf  #删除默认wan口dns地址
@@ -93,11 +91,11 @@ echo 'nameserver 119.29.29.29' >> /etc/resolv.conf
 sed -i '/DISTRIB_ID/d' /etc/openwrt_release
 echo "DISTRIB_ID='SWITCH-NET_CPE'" >> /etc/openwrt_release
 sed -i '/DISTRIB_RELEASE/d' /etc/openwrt_release
-echo "DISTRIB_RELEASE='v2026'" >> /etc/openwrt_release
+echo "DISTRIB_RELEASE='v202612'" >> /etc/openwrt_release
 sed -i '/DISTRIB_REVISION/d' /etc/openwrt_release
-echo "DISTRIB_REVISION='R2026'" >> /etc/openwrt_release
+echo "DISTRIB_REVISION='R202612'" >> /etc/openwrt_release
 sed -i '/DISTRIB_DESCRIPTION/d' /etc/openwrt_release
-echo "DISTRIB_DESCRIPTION='Powered by SWITCH-NET at 20260118'" >> /etc/openwrt_release
+echo "DISTRIB_DESCRIPTION='Powered by SWITCH-NET at 20261229'" >> /etc/openwrt_release
 #sed -i "/OPENWRT_RELEASE*/d" /usr/lib/os-release
 #echo 'OPENWRT_RELEASE="Powered by SWITCH-NET 20260228"' >> /usr/lib/os-release
 
@@ -105,8 +103,9 @@ echo "DISTRIB_DESCRIPTION='Powered by SWITCH-NET at 20260118'" >> /etc/openwrt_r
 echo '0 2 * * sun echo " " > /root/script/ovpn-script.log' >> /etc/crontabs/root 
 #echo '1 2 * * sun sh /root/script/update-iplist.sh' >> /etc/crontabs/root
 #echo '2 2 * * sun sh /root/script/update-domainlist.sh' >> /etc/crontabs/root
-echo '*/5 * * * * sh /root/script/openvpn-watchdog.sh' >> /etc/crontabs/root
-echo '0 5 * * sun reboot &' >> /etc/crontabs/root   #每周日凌晨5点重启
+#echo '*/5 * * * * sh /root/script/openvpn-watchdog.sh' >> /etc/crontabs/root
+echo '0 4 * * * /usr/sbin/logrotate /etc/logrotate.conf' >> /etc/crontabs/root #日志整理
+echo '0 5 */2 * * reboot &' >> /etc/crontabs/root   #每2日凌晨5点重启
 #echo '*/40 * * * * /etc/init.d/frpc start' >> /etc/crontabs/root #每10分钟重启frp
 #echo '*/40 * * * * /etc/init.d/rtty restart' >> /etc/crontabs/root
 
@@ -114,5 +113,12 @@ echo '0 5 * * sun reboot &' >> /etc/crontabs/root   #每周日凌晨5点重启
 rm -rf /etc/config/openvpn_recipes #openvpn自带模版配置
 head -n 40 /etc/profile > tempfile && mv tempfile /etc/profile #删除自带多余banner
 rm -f /etc/profile.d/apk-cheatsheet.sh  #删除自带多余banner
+
+#优化内核网络缓存数值
+echo net.core.rmem_max = 8388608 >> /etc/sysctl.d/10-default.conf
+echo net.core.wmem_max = 8388608 >> /etc/sysctl.d/10-default.conf
+echo net.ipv4.tcp_rmem = 4096 131072 8388608 >> /etc/sysctl.d/10-default.conf
+echo net.ipv4.tcp_wmem = 4096 131072 8388608 >> /etc/sysctl.d/10-default.conf
+#echo net.netfilter.nf_conntrack_max = 65535 >> /etc/sysctl.d/10-default.conf
 
 exit 0

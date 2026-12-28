@@ -25,5 +25,7 @@ git clone https://github.com/jerrykuku/luci-theme-argon.git package/luci-theme-a
 #redsocks2 
 git clone https://github.com/pi2376327/openwrt-redsocks2.git package/redsocks2
 
-#ssr-plus
-#git clone https://github.com/fw876/helloworld.git package/helloworld
+#download binary NextTrace
+mkdir -p files/usr/bin
+TAG_NAME=$(curl -s https://api.github.com/repos/nxtrace/NTrace-core/releases/latest | grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/')
+wget -O files/usr/bin/nexttrace https://github.com/nxtrace/NTrace-core/releases/download/${TAG_NAME}/nexttrace_linux_amd64 && chmod +x files/usr/bin/nexttrace

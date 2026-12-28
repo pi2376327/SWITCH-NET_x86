@@ -1,6 +1,6 @@
 config smartdns
         option enabled '1'
-        option server_name 'smartdns'
+        option server_name 'Switch-Net'
         option port '53'
         option auto_set_dnsmasq '1'
         option tcp_server '0'
@@ -32,14 +32,16 @@ config server
 
 config server
         option enabled '1'
-        option name 'OverSea'
+        option name 'oversea-black'
         option ip '8.8.8.8'
-        option type 'tcp'
+        option type 'udp'
         option port '53'
 
 config server
         option enabled '0'
-        option name 'DNS-Openvpn'
-        option ip '172.18.0.1'
+        option name 'oversea-white'
+        option ip '8.8.8.8'
         option port '53'
         option type 'udp'
+        option server_group 'oversea'
+        option exclude_default_group '1'
